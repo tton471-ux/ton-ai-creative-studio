@@ -17,7 +17,7 @@ services:
       - key: ELEVENLABS_API_KEY
         sync: false
       - key: CLAUDE_MODEL
-        value: claude-sonnet-5-5
+        value: claude-sonnet-5
       - key: OPENAI_IMAGE_MODEL
         value: gpt-image-2.6-flare
   - type: web
