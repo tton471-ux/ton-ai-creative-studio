@@ -1,0 +1,9 @@
+{
+  "name": "TON AI Creative Studio",
+  "short_name": "TON AI Studio",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#10131b",
+  "theme_color": "#10131b",
+  "description": "AI creative production workspace"
+}
