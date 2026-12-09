@@ -58,7 +58,7 @@ Create enough scenes to cover the requested duration. Do not claim assets have b
 
   try {
     const result = await anthropic.messages.create({
-      model: process.env.CLAUDE_MODEL || "claude-sonnet-5-5",
+      model: process.env.CLAUDE_MODEL || "claude-sonnet-5",
       max_tokens: 12000,
       messages: [{ role: "user", content: `${prompt}\n\nUSER IDEA:\n${idea}` }]
     });
