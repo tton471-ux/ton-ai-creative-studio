@@ -22,26 +22,6 @@ const ProjectRequest = z.object({
   voiceEnabled: z.boolean().default(true)
 });
 
-function pcmToWav(pcm, sampleRate = 24000, channels = 1) {
-  const header = Buffer.alloc(44);
-  const byteRate = sampleRate * channels * 2;
-  const blockAlign = channels * 2;
-  header.write("RIFF", 0);
-  header.writeUInt32LE(36 + pcm.length, 4);
-  header.write("WAVE", 8);
-  header.write("fmt ", 12);
-  header.writeUInt32LE(16, 16);
-  header.writeUInt16LE(1, 20);
-  header.writeUInt16LE(channels, 22);
-  header.writeUInt32LE(sampleRate, 24);
-  header.writeUInt32LE(byteRate, 28);
-  header.writeUInt16LE(blockAlign, 32);
-  header.writeUInt16LE(16, 34);
-  header.write("data", 36);
-  header.writeUInt32LE(pcm.length, 40);
-  return Buffer.concat([header, pcm]);
-}
-
 app.get("/api/health", (_req, res) => {
   res.json({
     ok: true,
@@ -162,22 +142,31 @@ app.post("/api/voice/generate", async (req, res) => {
     const voiceName = allowedVoices.has(voice) ? voice : "Charon";
 
     try {
-      const input = style.trim() + "\n\nRead the following script exactly as written. Detect and speak the language naturally:\n" + text.trim();
-      const googleResponse = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-        method: "POST",
-        headers: {
-          "x-goog-api-key": key,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          model: modelName,
-          input,
-          response_format: { type: "audio" },
-          generation_config: {
-            speech_config: [{ voice: voiceName }]
-          }
-        })
-      });
+      const googleResponse = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent",
+        {
+          method: "POST",
+          headers: {
+            "x-goog-api-key": key,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            contents: [{
+              role: "user",
+              parts: [{
+                text: text.trim(),
+                speechMetadata: { style: String(style).slice(0, 500) }
+              }]
+            }],
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: {
+                voiceConfig: { voice: voiceName }
+              }
+            }
+          })
+        }
+      );
 
       const payload = await googleResponse.json().catch(() => ({}));
       if (!googleResponse.ok) {
@@ -190,21 +179,18 @@ app.post("/api/voice/generate", async (req, res) => {
         });
       }
 
-      const audioBase64 = payload?.output_audio?.data;
-      if (!audioBase64) {
-        console.error("Gemini TTS returned no audio. Response fields:", Object.keys(payload || {}));
+      const audioPart = payload?.candidates?.[0]?.content?.parts?.find(part => part?.inlineData?.data);
+      if (!audioPart?.inlineData?.data) {
+        console.error("Gemini TTS returned no audio data");
         return res.status(502).json({ error: "Google Gemini ไม่ได้ส่งไฟล์เสียงกลับมา กรุณาลองอีกครั้ง" });
       }
 
-      const pcm = Buffer.from(audioBase64, "base64");
-      const wav = pcmToWav(pcm, 24000, 1);
       return res.json({
         provider: "google",
         model: modelName,
         voice: voiceName,
-        audio_base64: wav.toString("base64"),
-        mime_type: "audio/wav",
-        duration_seconds: Number((pcm.length / (24000 * 2)).toFixed(2))
+        audio_base64: audioPart.inlineData.data,
+        mime_type: audioPart.inlineData.mimeType || "audio/wav"
       });
     } catch (error) {
       console.error("Gemini TTS request failed:", error);
