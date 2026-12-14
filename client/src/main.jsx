@@ -98,13 +98,13 @@ function App() {
       <div className="nav active"><Sparkles size={18}/> สร้างโปรเจกต์</div>
       <div className="nav"><FolderOpen size={18}/> โปรเจกต์ของฉัน</div>
       <div className="nav"><ImageIcon size={18}/> คลังรูปภาพ</div>
-      <div className="nav"><AudioLines size={18}/> Voice Studio</div>
+      <button type="button" className="nav nav-button" onClick={() => document.getElementById("voice-studio")?.scrollIntoView({ behavior: "smooth", block: "start" })}><AudioLines size={18}/> Voice Studio</button>
       <div className="nav"><Subtitles size={18}/> Subtitle Studio</div>
       <div className="nav"><Settings size={18}/> ตั้งค่าระบบ</div>
       <div className="sidebar-foot">AUTO PRODUCTION<br/><span>Claude · OpenAI · Google Gemini TTS</span></div>
     </aside>
     <main>
-      <header><div><span className="eyebrow">AI PRODUCTION WORKSPACE</span><h1>Creative Studio</h1><p>คุณคิดไอเดีย ที่เหลือให้ AI ช่วยวางแผนและผลิต</p></div><div className="auto-pill"><i/> AUTO MODE</div></header>
+      <header><div><span className="eyebrow">AI PRODUCTION WORKSPACE</span><h1>Creative Studio</h1><p>คุณคิดไอเดีย ที่เหลือให้ AI ช่วยวางแผนและผลิต</p></div><div className="header-actions"><button type="button" className="voice-shortcut" onClick={() => document.getElementById("voice-studio")?.scrollIntoView({ behavior: "smooth", block: "start" })}><Mic size={15}/> เปิด Voice Studio</button><div className="auto-pill"><i/> AUTO MODE</div></div></header>
       <section className="agents">
         <div className="agent"><div className="agent-icon claude"><Brain/></div><div><b>Claude Brain</b><small>คิดเรื่อง · เขียนบท · Storyboard</small></div><span className="role">THINK</span></div>
         <div className="agent"><div className="agent-icon openai"><ImageIcon/></div><div><b>OpenAI Image</b><small>สร้างภาพทุกฉาก</small></div><span className="role">CREATE</span></div>
@@ -123,7 +123,7 @@ function App() {
         {error && <div className="notice error"><AlertCircle size={17}/>{error}</div>}
       </section>
 
-      <section className="workspace voice-workspace">
+      <section id="voice-studio" className="workspace voice-workspace">
         <div className="section-title">
           <div><span className="eyebrow">VOICE STUDIO</span><h2><Mic size={20} style={{display:"inline",verticalAlign:"-4px",marginRight:8}}/>สร้างเสียงพากย์ด้วย Google</h2></div>
           <span className={voiceConfigured ? "ready" : "voice-unavailable"}>{voiceConfigured === null ? "CHECKING" : voiceConfigured ? "API KEY CONNECTED" : "KEY NOT DETECTED"}</span>
